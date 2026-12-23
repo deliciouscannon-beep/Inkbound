@@ -182,7 +182,15 @@ function interact(){
 }
 
 let shrineFrame=0,shrineTimer=0;
-const shrineChars='  .,:;irsXA253hMHGS#9B&@';
+const shrineRamps={
+ // Each depth plane uses a different family of single-column glyphs.
+ // Distant forms stay delicate; the shrine uses architectural strokes;
+ // foreground texture gets heavier marks without changing cell spacing.
+ far:'  .,:;il1!+x',
+ middle:'  .,:;rsuvcnoz235',
+ shrine:'  .,:;|/\\\\[]{}()=+*#',
+ foreground:'  .,:;~^vYVWXHM#@'
+};
 function paintShrine(now){
  const canvas=paintShrine.canvas||(paintShrine.canvas=document.createElement('canvas'));
  canvas.width=320;canvas.height=180;
@@ -219,14 +227,14 @@ function paintShrine(now){
   for(let col=0;col<cols;col++){
    let sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4;
    let lum=(im[p]*.299+im[p+1]*.587+im[p+2]*.114)/255;
-   let n=Math.max(0,Math.min(shrineChars.length-1,Math.floor((1-lum)*(shrineChars.length-1))));
-   const glyph=shrineChars[n];line+=glyph;
-   // Airier character rhythm in the distant canopy; tighter forms keep the shrine crisp.
-   if(row<Math.floor(rows*.34)&&col%4===1&&glyph!==' ')line+=' ';
-   else if(row>Math.floor(rows*.78)&&col%11===3&&glyph!==' ')line+=' ';
+   const band=row<rows*.31?'far':row<rows*.68?'middle':row<rows*.84?'shrine':'foreground';
+   const ramp=shrineRamps[band];
+   let n=Math.max(0,Math.min(ramp.length-1,Math.floor((1-lum)*(ramp.length-1))));
+   // Keep one character per sample. Depth comes from glyph shape and density,
+   // never from inserted spaces that distort the image on narrow screens.
+   const glyph=ramp[n];line+=glyph;
   }
-  const target=cols+(mobile?Math.floor(cols*.08):Math.floor(cols*.06));
-  const left=Math.max(0,Math.floor((target-line.length)/2));
+  const left=Math.max(0,Math.floor((cols-line.length)/2));
   out+=' '.repeat(left)+line;
   if(row<rows-1)out+='\n';
  }
