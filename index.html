@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>INKBOUND — A Life in the Brush</title>
+<style>
+:root{--paper:#eee7d5;--paper2:#e4dac2;--ink:#25231f;--muted:#746d60;--red:#a33b32;--line:#b9ad96;--green:#53664b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:radial-gradient(#776d5d .55px,transparent .7px);background-size:5px 5px}
+.wrap{max-width:1050px;margin:auto;padding:18px 14px 40px;position:relative}
+header{border-bottom:2px solid var(--ink);padding:8px 4px 14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:end;gap:12px}
+h1{font-size:clamp(26px,6vw,42px);letter-spacing:.12em;margin:0;font-weight:900}.subtitle{color:var(--muted);font-size:11px;letter-spacing:.16em;margin-top:5px}.seal{color:var(--red);border:2px solid var(--red);padding:5px 8px;transform:rotate(-7deg);font-weight:bold}
+h2{font-size:14px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:8px;margin:0 0 12px}
+.panel{border:1px solid var(--line);background:rgba(255,251,240,.42);padding:14px;margin-bottom:14px;box-shadow:3px 3px 0 rgba(52,44,32,.07)}
+.intro{font-size:12px;line-height:1.7;color:#514b40}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px;letter-spacing:.06em}
+select,input,button{font:inherit}select{width:100%;padding:10px;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:0}
+button{background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:10px 13px;cursor:pointer;font-size:11px;letter-spacing:.06em}
+button:hover{background:var(--red);border-color:var(--red)}button.secondary{background:transparent;color:var(--ink)}button:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(245px,.8fr);gap:14px}
+.mapbox{background:#e8dfca;border:1px solid var(--line);padding:12px;overflow:hidden}
+.map{font-size:clamp(10px,2.2vw,15px);line-height:1.38;white-space:pre;overflow:auto;color:#343128;margin:0}
+.legend{font-size:10px;color:var(--muted);line-height:1.8;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.stat{border-bottom:1px dotted var(--line);padding:5px 0;font-size:11px;display:flex;justify-content:space-between}.stat b{color:var(--red)}
+.meter{height:5px;background:#d3c8b2;margin-top:4px}.meter i{display:block;height:100%;background:var(--green)}
+.story{font-size:12px;line-height:1.65;max-height:235px;overflow:auto}.story p{margin:0 0 9px}.story .date{color:var(--red);font-size:10px}
+.controls{display:grid;grid-template-columns:repeat(3,46px);gap:4px;justify-content:center;margin:12px auto 4px}.controls button{padding:10px 0;font-size:15px}.controls .blank{visibility:hidden}
+.statusline{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.choice{border-left:3px solid var(--red);padding-left:10px;margin:10px 0;font-size:11px;line-height:1.5}
+.footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;letter-spacing:.08em}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.panel{padding:11px}.wrap{padding:12px 9px 30px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>INKBOUND</h1><div class="subtitle">A LIFE WRITTEN IN THE BRUSH</div></div><div class="seal">墨<br>BOUND</div></header>
+<section id="birth" class="panel">
+<h2>Before the first breath</h2>
+<p class="intro">The world is not waiting for a hero. It is already turning: rivers carve valleys, families keep old promises, and spirits listen from the trees. Choose the conditions of this birth. The rest belongs partly to chance.</p>
+<div class="grid">
+<div><label for="lineage">LINEAGE</label><select id="lineage"><option value="Wanderer">Wanderer</option><option value="Farmer">Farmer</option><option value="Noble">Noble</option><option value="Exile">Exile</option><option value="Spirit-touched">Spirit-touched</option><option value="Unknown">Unknown</option></select></div>
+<div><label for="place">BIRTHPLACE</label><select id="place"><option value="Mountain village">Mountain village</option><option value="Forest hamlet">Forest hamlet</option><option value="Coastal settlement">Coastal settlement</option><option value="Old city">Old city</option><option value="Forgotten wilderness">Forgotten wilderness</option></select></div>
+<div><label for="childhood">CHILDHOOD</label><select id="childhood"><option value="Loved">Raised with affection</option><option value="Poor">Raised in poverty</option><option value="Orphaned">Orphaned young</option><option value="Trained">Trained from childhood</option><option value="Among spirits">Raised among spirits</option><option value="Catastrophe">Born during a catastrophe</option></select></div>
+<div><label for="nature">INNATE NATURE</label><select id="nature"><option value="Curious">Curious</option><option value="Compassionate">Compassionate</option><option value="Bold">Bold</option><option value="Calculating">Calculating</option><option value="Restless">Restless</option><option value="Quiet">Quiet</option></select></div>
+</div>
+<div class="actions"><button id="begin">BEGIN THIS LIFE</button><button class="secondary" id="continue" style="display:none">CONTINUE SAVED LIFE</button><button class="secondary" id="wipe">ERASE SAVE</button></div>
+<div class="intro" style="margin-top:10px">Your origins shape your starting attributes and opportunities, but they do not decide who you become.</div>
+</section>
+<section id="game" class="hidden">
+<div class="statusline"><span id="identity"></span><span id="date"></span></div>
+<div class="layout">
+<div>
+<div class="panel">
+<h2>The living world</h2>
+<div class="mapbox"><pre id="map" class="map"></pre></div>
+<div class="legend">@ you · ♣ forest · ^ mountain · ~ water · ⌂ settlement · * shrine · ? unknown</div>
+<div class="controls">
+<button class="blank">·</button><button data-move="0,-1">↑</button><button class="blank">·</button>
+<button data-move="-1,0">←</button><button data-move="0,1">↓</button><button data-move="1,0">→</button>
+</div>
+<div class="actions" style="justify-content:center"><button id="explore">EXPLORE / OBSERVE</button><button id="interact" class="secondary">INTERACT HERE</button></div>
+</div>
+<div class="panel"><h2>What will you do?</h2><div class="actions">
+<button data-act="work">WORK</button><button data-act="train">TRAIN</button><button data-act="study">STUDY</button><button data-act="rest">REST</button><button data-act="social">SEEK COMPANY</button>
+</div><p class="intro">Actions advance time. Moving is free; most meaningful actions take part of a day. Your body ages, the seasons turn, and the world keeps moving whether you act or not.</p></div>
+</div>
+<div>
+<div class="panel"><h2>Life / condition</h2><div class="stats" id="stats"></div><div id="needs"></div></div>
+<div class="panel"><h2>Life's record</h2><div id="story" class="story"></div></div>
+<div class="panel"><h2>Legacy</h2><div id="legacy" class="intro"></div><div class="actions"><button id="save" class="secondary">SAVE NOW</button><button id="endlife" class="secondary">END THIS LIFE</button></div></div>
+</div>
+</div>
+</section>
+<section id="afterlife" class="panel hidden"><h2>The ink dries</h2><div id="deathtext" class="intro"></div><div class="actions"><button id="rebirth">BEGIN ANOTHER LIFE</button></div></section>
+<div class="footer">NO TWO LIVES FOLLOW THE SAME LINE · AUTOSAVES IN THIS BROWSER</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const W=19,H=13;
+let S=null;
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rand(0,a.length-1)];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const originBonus={
+"Wanderer":{agility:2,fortune:1},"Farmer":{constitution:2,strength:1},"Noble":{charisma:2,wisdom:1},
+"Exile":{agility:1,spirit:1,fortune:-1},"Spirit-touched":{spirit:3,wisdom:1},"Unknown":{fortune:2,wisdom:1}
+};
+const natureBonus={"Curious":{wisdom:2},"Compassionate":{charisma:2},"Bold":{strength:1,constitution:1},"Calculating":{wisdom:1,fortune:1},"Restless":{agility:2},"Quiet":{spirit:1,constitution:1}};
+function makeWorld(){
+ let m=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{
+  let r=Math.random();return r<.12?'~':r<.29?'♣':r<.39?'^':r<.42?'*':'.';
+ }));
+ for(let y=4;y<9;y++)for(let x=6;x<13;x++)if(Math.random()<.8)m[y][x]='.';
+ m[6][9]='⌂';m[2][15]='*';m[10][3]='⌂';
+ return m;
+}
+function startLife(){
+ const lineage=$('lineage').value,place=$('place').value,childhood=$('childhood').value,nature=$('nature').value;
+ let stats={strength:rand(3,7),agility:rand(3,7),wisdom:rand(3,7),spirit:rand(3,7),charisma:rand(3,7),constitution:rand(3,7),fortune:rand(3,7)};
+ for(let [k,v] of Object.entries(originBonus[lineage]))stats[k]+=v;
+ for(let [k,v] of Object.entries(natureBonus[nature]))stats[k]+=v;
+ if(childhood==='Trained'){stats.strength+=2;stats.agility++}
+ if(childhood==='Among spirits')stats.spirit+=2;
+ if(childhood==='Poor'){stats.constitution--;stats.fortune--}
+ if(childhood==='Orphaned')stats.agility++;
+ if(childhood==='Catastrophe')stats.constitution--;
+ if(childhood==='Loved')stats.charisma++;
+ const pos={x:9,y:6};
+ S={name:pick(['Aki','Ren','Haru','Mio','Sora','Yuna','Kaito','Nori','Emi']),lineage,place,childhood,nature,age:0,day:1,season:0,year:1,hp:100,energy:85,food:70,coins:rand(2,12),stats,skills:{survival:0,craft:0,combat:0,knowledge:0,spirit:0},pos,world:makeWorld(),log:[],ancestors:JSON.parse(localStorage.getItem('inkbound_legacy')||'[]'),reputation:0,alive:true,visited:[],family:0};
+ S.log.push(`You are born into the ${lineage.toLowerCase()} lineage near a ${place.toLowerCase()}. Your childhood: ${childhood.toLowerCase()}.`);
+ if(nature==='Curious')S.log.push('Even as an infant, your attention follows every moving thing.');
+ if(childhood==='Among spirits'||lineage==='Spirit-touched')S.log.push('Sometimes the wind carries a voice that no one else seems to hear.');
+ $('birth').classList.add('hidden');$('afterlife').classList.add('hidden');$('game').classList.remove('hidden');render();save();
+}
+function addLog(t){S.log.unshift(`<span class="date">${dateText()}</span> — ${t}`);S.log=S.log.slice(0,45)}
+function dateText(){return `YEAR ${S.year} · ${['SPRING','SUMMER','AUTUMN','WINTER'][S.season]} · DAY ${S.day}`}
+function advance(days=1){
+ for(let i=0;i<days;i++){
+  S.day++; if(S.day>30){S.day=1;S.season++;if(S.season>3){S.season=0;S.year++;S.age++}}
+  S.energy=clamp(S.energy-2,0,100);S.food=clamp(S.food-1,0,100);
+  if(S.food<=0){S.hp-=4; if(Math.random()<.15)addLog('Hunger gnaws at you.')}
+  if(S.energy<10&&Math.random()<.18)S.hp-=2;
+  if(S.age>=75&&Math.random()<.018+(S.age-75)*.002)S.hp-=rand(4,15);
+ }
+ if(S.hp<=0)die('Your life ends. The world continues, carrying the small marks you left upon it.');
+}
+function action(kind){
+ if(!S?.alive)return;
+ if(kind==='work'){
+  if(S.energy<12){addLog('You are too exhausted to work. Rest first.');render();return}
+  let earned=rand(3,7)+Math.floor(S.stats.strength/3);S.coins+=earned;S.energy-=14;S.skills.craft++;S.reputation+=Math.random()<.2?1:0;addLog(`You worked through the day and earned ${earned} coins. Your hands learned something.`);
+ }else if(kind==='train'){
+  if(S.energy<18){addLog('You need more energy to train.');render();return}
+  let key=pick(['strength','agility','constitution']);S.stats[key]++;S.energy-=22;S.skills.combat++;addLog(`You trained your ${key}. The improvement is small, but real.`);
+ }else if(kind==='study'){
+  let key=pick(['wisdom','spirit']);S.stats[key]++;S.energy-=12;S.skills.knowledge++;addLog(`A quiet lesson deepened your ${key}.`);
+ }else if(kind==='rest'){
+  S.energy=clamp(S.energy+45,0,100);S.hp=clamp(S.hp+12,0,100);addLog('You rested. The body mends, and the noise of the world softens.');
+ }else if(kind==='social'){
+  S.energy-=8;S.stats.charisma+=Math.random()<.35?1:0;S.reputation++;if(Math.random()<.25)S.family++;addLog(pick(['You shared a meal and listened to a stranger’s troubles.','A conversation turned into a friendship.','You helped someone with a small task.','You heard a rumor about a shrine beyond the hills.']));
+ }
+ advance(kind==='rest'?1:1);render();save();
+}
+function move(dx,dy){
+ if(!S?.alive)return;let nx=S.pos.x+dx,ny=S.pos.y+dy;if(nx<0||ny<0||nx>=W||ny>=H)return;
+ let tile=S.world[ny][nx];if(tile==='~'){addLog('The water blocks your way. You will need another path.');render();return}
+ S.pos={x:nx,y:ny};render();save();
+}
+function explore(){
+ let tile=S.world[S.pos.y][S.pos.x];
+ if(tile==='♣'){let n=rand(1,4);S.food=clamp(S.food+n*4,0,100);S.skills.survival++;addLog(`You forage among the trees and find useful food (+${n*4} nourishment).`)}
+ else if(tile==='^'){S.stats.constitution++;S.energy-=8;addLog('You climb the rough slope. Your lungs burn; your endurance grows.')}
+ else if(tile==='*'){if(S.stats.spirit>=7||Math.random()<.35){S.stats.spirit++;S.hp=clamp(S.hp+15,0,100);addLog('A quiet presence answers at the shrine. Something in you awakens.')}else addLog('The shrine is silent, but you feel watched.')}
+ else if(tile==='⌂'){S.coins+=rand(1,3);addLog('You spend time among the settlement. A small kindness earns a little coin.')}
+ else {let r=Math.random();if(r<.25){let c=rand(2,8);S.coins+=c;addLog(`You discover an old pouch with ${c} coins.`)}else if(r<.5){S.food=clamp(S.food+12,0,100);addLog('You find wild berries and edible roots.')}else if(r<.7){S.hp=clamp(S.hp-8,0,100);addLog('A hidden thorn tears your skin. -8 health.')}else{S.stats.fortune++;addLog('A strange feather drifts into your palm. You feel oddly fortunate.')}} 
+ advance(1);render();save();
+}
+function interact(){
+ let t=S.world[S.pos.y][S.pos.x];
+ if(t==='⌂'){addLog('The settlement is full of ordinary lives: gossip, work, grief, laughter. You are one thread among many.');S.reputation++}
+ else if(t==='*'){addLog('Old offerings rest beneath the shrine. You leave a coin and make a wish.');if(S.coins>0){S.coins--;S.stats.spirit++}}
+ else if(t==='♣'){addLog('The forest is alive with small sounds. Something watches between the trunks.')}
+ else if(t==='^'){addLog('The mountain keeps its own weather. Far below, the valley looks like a painted map.')}
+ else if(t==='~'){addLog('Water moves around stones, never asking permission.')}
+ else addLog('Nothing remarkable happens. The day is still yours to shape.');
+ advance(1);render();save();
+}
+function render(){
+ if(!S)return;
+ $('identity').textContent=`${S.name} · ${S.lineage} · ${S.age} YEARS OLD`;
+ $('date').textContent=dateText();
+ let out=S.world.map((row,y)=>row.map((t,x)=>x===S.pos.x&&y===S.pos.y?'@':t).join('')).join('\n');
+ $('map').textContent=out;
+ let names={strength:'Strength',agility:'Agility',wisdom:'Wisdom',spirit:'Spirit',charisma:'Charisma',constitution:'Constitution',fortune:'Fortune'};
+ $('stats').innerHTML=Object.entries(names).map(([k,n])=>`<div class="stat"><span>${n}</span><b>${S.stats[k]}</b></div>`).join('');
+ $('needs').innerHTML=[['Health',S.hp],['Energy',S.energy],['Nourishment',S.food]].map(([n,v])=>`<div style="font-size:10px;margin-top:9px">${n} · ${Math.round(v)}<div class="meter"><i style="width:${clamp(v,0,100)}%"></i></div></div>`).join('');
+ $('story').innerHTML=S.log.map(x=>`<p>${x}</p>`).join('');
+ $('legacy').innerHTML=`Coins: ${S.coins} · Reputation: ${S.reputation}<br>Family bonds: ${S.family}<br>Skills — survival ${S.skills.survival}, craft ${S.skills.craft}, combat ${S.skills.combat}, knowledge ${S.skills.knowledge}, spirit ${S.skills.spirit}<br><br>Lives remembered: ${S.ancestors.length}`;
+}
+function save(){if(S?.alive)localStorage.setItem('inkbound_save',JSON.stringify(S));}
+function die(reason){
+ S.alive=false;addLog(reason);let legacy={name:S.name,age:S.age,lineage:S.lineage,reputation:S.reputation,stats:S.stats,coins:S.coins,family:S.family};
+ S.ancestors.push(legacy);localStorage.setItem('inkbound_legacy',JSON.stringify(S.ancestors));localStorage.removeItem('inkbound_save');
+ $('game').classList.add('hidden');$('afterlife').classList.remove('hidden');
+ $('deathtext').innerHTML=`${reason}<div class="choice"><b>${S.name}</b> lived ${S.age} years. They were of the ${S.lineage.toLowerCase()} lineage and left a reputation of ${S.reputation}.<br>Their story is now part of the world's memory.</div><p>Across generations, the world remembers names, deeds, and family lines. Your next life begins in the same broad world, carrying echoes rather than a guaranteed inheritance.</p>`;
+}
+function load(){
+ try{let d=JSON.parse(localStorage.getItem('inkbound_save'));if(d?.alive){S=d;$('birth').classList.add('hidden');$('game').classList.remove('hidden');render();return true}}catch(e){}return false;
+}
+$('begin').onclick=startLife;
+$('continue').onclick=()=>load();
+$('wipe').onclick=()=>{if(confirm('Erase the saved life and all recorded ancestors in this browser?')){localStorage.removeItem('inkbound_save');localStorage.removeItem('inkbound_legacy');location.reload()}};
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>move(...b.dataset.move.split(',').map(Number)));
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>action(b.dataset.act));
+$('explore').onclick=explore;$('interact').onclick=interact;$('save').onclick=()=>{save();addLog('Your story is safely recorded.');render()};
+$('endlife').onclick=()=>{if(confirm('End this character’s life and record their legacy?'))die('You chose to close this chapter. The world remembers.')};
+$('rebirth').onclick=()=>{$('afterlife').classList.add('hidden');$('birth').classList.remove('hidden')};
+if(localStorage.getItem('inkbound_save'))$('continue').style.display='inline-block';
+if(localStorage.getItem('inkbound_legacy'))$('legacy')?.classList.remove('hidden');
+</script>
+</body></html>
