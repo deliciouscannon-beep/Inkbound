@@ -24,6 +24,10 @@ button:hover{background:var(--red);border-color:var(--red)}button.secondary{back
 .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(245px,.8fr);gap:14px}
 .mapbox{background:#e8dfca;border:1px solid var(--line);padding:12px;overflow:hidden}
 .map{font-size:clamp(10px,2.2vw,15px);line-height:1.38;white-space:pre;overflow:auto;color:#343128;margin:0}
+.scene-wrap{background:#e8dfca;border:1px solid var(--line);padding:8px;overflow-x:auto}
+.scene{margin:0 auto;color:#29271f;font-size:clamp(6px,1.45vw,12px);line-height:1.08;white-space:pre;width:max-content;min-width:100%;text-align:center}
+.scene-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
+.view-switch{margin-top:10px;display:flex;justify-content:center}
 .legend{font-size:10px;color:var(--muted);line-height:1.8;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.stat{border-bottom:1px dotted var(--line);padding:5px 0;font-size:11px;display:flex;justify-content:space-between}.stat b{color:var(--red)}
 .meter{height:5px;background:#d3c8b2;margin-top:4px}.meter i{display:block;height:100%;background:var(--green)}
@@ -57,7 +61,46 @@ button:hover{background:var(--red);border-color:var(--red)}button.secondary{back
 <div>
 <div class="panel">
 <h2>The living world</h2>
-<div class="mapbox"><pre id="map" class="map"></pre></div>
+<div id="mapView"><div class="mapbox"><pre id="map" class="map"></pre></div></div>
+<div id="shrineView" class="hidden">
+<div class="scene-wrap"><pre class="scene" aria-label="An ink drawing of a forest shrine">
+                         .       *       .                         
+              .       .  .  .       .       .                     
+       &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&           
+    &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&        
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&      
+ &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&     
+       ||        /\                         /\        ||           
+      /||\      /  \       .       .       /  \      /||\          
+     /_||_\    /____\                   /____\    /_||_\         
+       ||       ||  ||      ___________      ||  ||       ||          
+   ____||_______||__||_____/           \_____||__||_______||____      
+  /                         .-=======-.                         \     
+ /       _.._              /  _______  \              _.._        \    
+|       (    )      ______/  /       \  \______      (    )        |
+|        ^--^      |      | |  ___  | |      |      ^--^         |
+|     .-------.    |      | | |   | | |      |    .-------.      |
+|    /  _____  \   |      | | |___| | |      |   /  _____  \     |
+|   |  |     |  |  |      | |_______| |      |  |  |     |  |    |
+|___|__|_____|__|__|______|___________|______|__|__|_____|__|____|
+             /_____________________________________\               
+            /_______________________________________\              
+           /_________________________________________\             
+          /___________________________________________\            
+         /_____________________________________________\           
+        /_______________________________________________\          
+       /_________________________________________________\         
+      /___________________________________________________\        
+     /_____________________________________________________\       
+    /_______________________________________________________\      
+   /_________________________________________________________\     
+  /___________________________________________________________\    
+       .       .        .       .       .        .               
+    .       .      .       .      .       .      .       .       
+</pre></div>
+<p class="scene-note">The shrine rests between old trees. The ink holds its shape; the small details invite a closer look.</p>
+</div>
+<div class="view-switch hidden" id="viewSwitch"><button class="secondary" id="toggleView">VIEW THE MAP</button></div>
 <div class="legend">@ you · ♣ forest · ^ mountain · ~ water · ⌂ settlement · * shrine · ? unknown</div>
 <div class="controls">
 <button class="blank">·</button><button data-move="0,-1">↑</button><button class="blank">·</button>
@@ -111,7 +154,7 @@ function startLife(){
  if(childhood==='Catastrophe')stats.constitution--;
  if(childhood==='Loved')stats.charisma++;
  const pos={x:9,y:6};
- S={name:pick(['Aki','Ren','Haru','Mio','Sora','Yuna','Kaito','Nori','Emi']),lineage,place,childhood,nature,age:0,day:1,season:0,year:1,hp:100,energy:85,food:70,coins:rand(2,12),stats,skills:{survival:0,craft:0,combat:0,knowledge:0,spirit:0},pos,world:makeWorld(),log:[],ancestors:JSON.parse(localStorage.getItem('inkbound_legacy')||'[]'),reputation:0,alive:true,visited:[],family:0};
+ S={name:pick(['Aki','Ren','Haru','Mio','Sora','Yuna','Kaito','Nori','Emi']),lineage,place,childhood,nature,age:0,day:1,season:0,year:1,hp:100,energy:85,food:70,coins:rand(2,12),stats,skills:{survival:0,craft:0,combat:0,knowledge:0,spirit:0},pos,world:makeWorld(),log:[],ancestors:JSON.parse(localStorage.getItem('inkbound_legacy')||'[]'),reputation:0,alive:true,visited:[],family:0,sceneUnlocked:false,viewMode:'map'};
  S.log.push(`You are born into the ${lineage.toLowerCase()} lineage near a ${place.toLowerCase()}. Your childhood: ${childhood.toLowerCase()}.`);
  if(nature==='Curious')S.log.push('Even as an infant, your attention follows every moving thing.');
  if(childhood==='Among spirits'||lineage==='Spirit-touched')S.log.push('Sometimes the wind carries a voice that no one else seems to hear.');
@@ -163,7 +206,7 @@ function explore(){
 function interact(){
  let t=S.world[S.pos.y][S.pos.x];
  if(t==='⌂'){addLog('The settlement is full of ordinary lives: gossip, work, grief, laughter. You are one thread among many.');S.reputation++}
- else if(t==='*'){addLog('Old offerings rest beneath the shrine. You leave a coin and make a wish.');if(S.coins>0){S.coins--;S.stats.spirit++}}
+ else if(t==='*'){addLog('Old offerings rest beneath the shrine. You leave a coin and make a wish.');if(S.coins>0){S.coins--;S.stats.spirit++}S.sceneUnlocked=true;S.viewMode='scene';}
  else if(t==='♣'){addLog('The forest is alive with small sounds. Something watches between the trunks.')}
  else if(t==='^'){addLog('The mountain keeps its own weather. Far below, the valley looks like a painted map.')}
  else if(t==='~'){addLog('Water moves around stones, never asking permission.')}
@@ -176,6 +219,11 @@ function render(){
  $('date').textContent=dateText();
  let out=S.world.map((row,y)=>row.map((t,x)=>x===S.pos.x&&y===S.pos.y?'@':t).join('')).join('\n');
  $('map').textContent=out;
+ const unlocked=!!S.sceneUnlocked;
+ $('viewSwitch').classList.toggle('hidden',!unlocked);
+ $('mapView').classList.toggle('hidden',unlocked&&S.viewMode==='scene');
+ $('shrineView').classList.toggle('hidden',!unlocked||S.viewMode!=='scene');
+ $('toggleView').textContent=S.viewMode==='scene'?'VIEW THE MAP':'RETURN TO SHRINE';
  let names={strength:'Strength',agility:'Agility',wisdom:'Wisdom',spirit:'Spirit',charisma:'Charisma',constitution:'Constitution',fortune:'Fortune'};
  $('stats').innerHTML=Object.entries(names).map(([k,n])=>`<div class="stat"><span>${n}</span><b>${S.stats[k]}</b></div>`).join('');
  $('needs').innerHTML=[['Health',S.hp],['Energy',S.energy],['Nourishment',S.food]].map(([n,v])=>`<div style="font-size:10px;margin-top:9px">${n} · ${Math.round(v)}<div class="meter"><i style="width:${clamp(v,0,100)}%"></i></div></div>`).join('');
@@ -197,7 +245,9 @@ $('continue').onclick=()=>load();
 $('wipe').onclick=()=>{if(confirm('Erase the saved life and all recorded ancestors in this browser?')){localStorage.removeItem('inkbound_save');localStorage.removeItem('inkbound_legacy');location.reload()}};
 document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>move(...b.dataset.move.split(',').map(Number)));
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>action(b.dataset.act));
-$('explore').onclick=explore;$('interact').onclick=interact;$('save').onclick=()=>{save();addLog('Your story is safely recorded.');render()};
+$('explore').onclick=explore;$('interact').onclick=interact;
+$('toggleView').onclick=()=>{if(!S?.sceneUnlocked)return;S.viewMode=S.viewMode==='scene'?'map':'scene';render();save()};
+$('save').onclick=()=>{save();addLog('Your story is safely recorded.');render()};
 $('endlife').onclick=()=>{if(confirm('End this character’s life and record their legacy?'))die('You chose to close this chapter. The world remembers.')};
 $('rebirth').onclick=()=>{$('afterlife').classList.add('hidden');$('birth').classList.remove('hidden')};
 if(localStorage.getItem('inkbound_save'))$('continue').style.display='inline-block';
