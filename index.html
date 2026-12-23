@@ -214,7 +214,22 @@ function paintShrine(now){
  // foreground leaves drifting across the view
  for(let i=0;i<9;i++){let px=((i*43+t*(8+i%3)*5)%350)-15,py=38+(i*31)%125+Math.sin(t*1.4+i)*5;x.save();x.translate(px,py);x.rotate(t+i);x.fillStyle=i%2?'#554c3c':'#a18a68';x.beginPath();x.ellipse(0,0,4,1.8,.4,0,Math.PI*2);x.fill();x.restore()}
  const mobile=window.matchMedia('(max-width:600px)').matches;const cols=mobile?76:104,rows=mobile?42:50,im=x.getImageData(0,0,w,h).data;let out='';
- for(let row=0;row<rows;row++){for(let col=0;col<cols;col++){let sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4;let lum=(im[p]*.299+im[p+1]*.587+im[p+2]*.114)/255;let n=Math.max(0,Math.min(shrineChars.length-1,Math.floor((1-lum)*(shrineChars.length-1))));out+=shrineChars[n]}if(row<rows-1)out+='\n'}
+ for(let row=0;row<rows;row++){
+  let line='';
+  for(let col=0;col<cols;col++){
+   let sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4;
+   let lum=(im[p]*.299+im[p+1]*.587+im[p+2]*.114)/255;
+   let n=Math.max(0,Math.min(shrineChars.length-1,Math.floor((1-lum)*(shrineChars.length-1))));
+   const glyph=shrineChars[n];line+=glyph;
+   // Airier character rhythm in the distant canopy; tighter forms keep the shrine crisp.
+   if(row<Math.floor(rows*.34)&&col%4===1&&glyph!==' ')line+=' ';
+   else if(row>Math.floor(rows*.78)&&col%11===3&&glyph!==' ')line+=' ';
+  }
+  const target=cols+(mobile?Math.floor(cols*.08):Math.floor(cols*.06));
+  const left=Math.max(0,Math.floor((target-line.length)/2));
+  out+=' '.repeat(left)+line;
+  if(row<rows-1)out+='\n';
+ }
  $('shrineAscii').textContent=out;
 }
 function animateShrine(now){if(!$('shrineView').classList.contains('hidden')){if(now-shrineTimer>115){paintShrine(now);shrineTimer=now}}requestAnimationFrame(animateShrine)}
