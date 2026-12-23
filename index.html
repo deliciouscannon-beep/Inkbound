@@ -190,15 +190,15 @@ const shrineRamps={
  // Each depth plane uses a different family of single-column glyphs.
  // Distant forms stay delicate; the shrine uses architectural strokes;
  // foreground texture gets heavier marks without changing cell spacing.
- far:'  .,:;il1!+x',
- middle:'  .,:;rsuvcnoz235',
- shrine:'  .,:;|/\\\\[]{}()=+*#',
- foreground:'  .,:;~^vYVWXHM#@'
+ far:'  .,:;·`\'il!+xv',
+ middle:'  .,:;-=+*itfrsuvcnoz235',
+ shrine:'  .,:;-=+*|/\\\\[]{}()=+*#%&',
+ foreground:'  .,:;~^vYVWXHM#@▓▒'
 };
 function paintShrine(now){
  const canvas=paintShrine.canvas||(paintShrine.canvas=document.createElement('canvas'));
- canvas.width=320;canvas.height=180;
- const x=canvas.getContext('2d'),w=320,h=180,t=now/1000;
+ canvas.width=480;canvas.height=270;
+ const x=canvas.getContext('2d');x.scale(1.5,1.5);const w=480,h=270,t=now/1000;
  const grad=x.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#d9d1bc');grad.addColorStop(.58,'#aaa18a');grad.addColorStop(1,'#514d40');x.fillStyle=grad;x.fillRect(0,0,w,h);
  // distant mist and layered forest
  for(let i=0;i<5;i++){x.fillStyle='rgba(238,231,213,'+(0.08+i*.018)+')';x.beginPath();x.ellipse(160,70+i*13,150-i*10,13,0,0,Math.PI*2);x.fill()}
@@ -223,9 +223,30 @@ function paintShrine(now){
  for(let i=0;i<5;i++){let px=143+i*11;x.fillStyle='#e9e1ce';x.fillRect(px,62,4,10);x.fillStyle='#343128';x.fillRect(px,70,4,2)}
  // lanterns
  for(let side of [0,1]){let px=side?246:73,py=105+Math.sin(t*2+side)*1.2;x.fillStyle='#2c2a23';x.fillRect(px-7,py-12,14,19);x.fillStyle='#d2ad70';x.fillRect(px-4,py-8,8,11);x.fillStyle='rgba(220,176,105,.18)';x.beginPath();x.arc(px,py-2,17+Math.sin(t*3)*2,0,Math.PI*2);x.fill()}
+ // roof tiles: individually inked curved courses and worn edges
+ x.save();x.strokeStyle='rgba(25,24,20,.72)';x.lineWidth=.85;
+ for(let r=0;r<4;r++){let yy=43+r*4.3;x.beginPath();x.moveTo(119-r*3,yy+5);x.quadraticCurveTo(168,yy-1,222+r*2,yy+7);x.stroke();
+  for(let q=0;q<9;q++){let xx=124+q*11-(r*2);x.beginPath();x.moveTo(xx,yy+1);x.lineTo(xx+3,yy+5);x.stroke()}}
+ // exposed timber: beams, joints and fine grain
+ x.strokeStyle='rgba(24,23,19,.8)';x.lineWidth=2;
+ x.beginPath();x.moveTo(121,66);x.lineTo(121,101);x.moveTo(199,66);x.lineTo(199,101);x.moveTo(124,67);x.lineTo(196,67);x.moveTo(124,99);x.lineTo(196,99);x.stroke();
+ x.lineWidth=.65;for(let yy=73;yy<97;yy+=5){x.beginPath();x.moveTo(124,yy);x.quadraticCurveTo(145,yy+1,151,yy-1);x.moveTo(179,yy+1);x.quadraticCurveTo(188,yy-1,196,yy);x.stroke()}
+ // doorway panels, threshold and small sacred emblem
+ x.strokeStyle='rgba(24,23,19,.9)';x.lineWidth=1.2;x.strokeRect(151,76,27,25);x.strokeRect(155,79,19,22);
+ x.beginPath();x.moveTo(165,79);x.lineTo(165,100);x.moveTo(155,89);x.lineTo(174,89);x.stroke();
+ x.fillStyle='#d0bd91';x.beginPath();x.arc(165,85,2.1,0,Math.PI*2);x.fill();
+ // moss, cracks and weathering on the stone base
+ x.strokeStyle='rgba(29,28,22,.65)';x.lineWidth=.8;
+ for(let i=0;i<13;i++){let px=101+(i*19)%132,py=107+(i*7)%7;x.beginPath();x.moveTo(px,py);x.lineTo(px+5,py+1);x.lineTo(px+8,py-1);x.stroke()}
+ x.fillStyle='#59604a';for(let i=0;i<18;i++){let px=94+(i*17)%145,py=112+(i*11)%8;x.fillRect(px,py,2+(i%2),1)}
+ // forest floor: fine grass, roots and leaf litter
+ for(let i=0;i<58;i++){let px=(i*53+7)%320,py=137+(i*29)%43;x.strokeStyle=i%2?'rgba(42,43,31,.65)':'rgba(190,174,137,.7)';x.lineWidth=.7;x.beginPath();x.moveTo(px,py);x.lineTo(px+(i%3-1)*3,py-2-(i%4));x.stroke()}
+ x.strokeStyle='rgba(35,32,25,.75)';x.lineWidth=2;x.beginPath();x.moveTo(16,164);x.quadraticCurveTo(43,148,64,166);x.moveTo(304,160);x.quadraticCurveTo(278,146,258,166);x.stroke();
+ // layered canopy clusters and smaller branch silhouettes
+ for(let i=0;i<22;i++){let px=(i*61)%320,py=(i*17)%48;x.fillStyle=i%2?'rgba(57,61,45,.42)':'rgba(91,91,68,.38)';x.beginPath();x.ellipse(px,py,12+(i%4)*3,5+(i%3)*2,(i%5)*.3,0,Math.PI*2);x.fill()}
  // foreground leaves drifting across the view
  for(let i=0;i<9;i++){let px=((i*43+t*(8+i%3)*5)%350)-15,py=38+(i*31)%125+Math.sin(t*1.4+i)*5;x.save();x.translate(px,py);x.rotate(t+i);x.fillStyle=i%2?'#554c3c':'#a18a68';x.beginPath();x.ellipse(0,0,4,1.8,.4,0,Math.PI*2);x.fill();x.restore()}
- const mobile=window.matchMedia('(max-width:600px)').matches;const cols=mobile?76:104,rows=mobile?42:50,im=x.getImageData(0,0,w,h).data;let out='';
+ const mobile=window.matchMedia('(max-width:600px)').matches;const cols=mobile?76:132,rows=mobile?48:72,im=x.getImageData(0,0,w,h).data;let out='';
  for(let row=0;row<rows;row++){
   let line='';
   for(let col=0;col<cols;col++){
