@@ -26,6 +26,10 @@ button:hover{background:var(--red);border-color:var(--red)}button.secondary{back
 .map{font-size:clamp(10px,2.2vw,15px);line-height:1.38;white-space:pre;overflow:auto;color:#343128;margin:0}
 .scene-wrap{background:#e8dfca;border:1px solid var(--line);padding:8px;overflow:hidden}
 .scene{display:block;margin:0 auto;color:#29271f;font-size:clamp(5px,1.65vw,10px);line-height:1;white-space:pre;width:max-content;min-width:0;text-align:center;letter-spacing:0}
+.scene .distant{font-style:italic;font-weight:400;color:#777263}
+.scene .mid{font-style:normal;font-weight:400;color:#4b483e}
+.scene .structure{font-style:normal;font-weight:700;color:#25231f}
+.scene .near{font-style:italic;font-weight:700;color:#302d25}
 .scene-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .scene-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .view-switch{margin-top:10px;display:flex;justify-content:center}
@@ -232,13 +236,15 @@ function paintShrine(now){
    let n=Math.max(0,Math.min(ramp.length-1,Math.floor((1-lum)*(ramp.length-1))));
    // Keep one character per sample. Depth comes from glyph shape and density,
    // never from inserted spaces that distort the image on narrow screens.
-   const glyph=ramp[n];line+=glyph;
+   const glyph=ramp[n];
+   const style=band==='far'?'distant':band==='middle'?'mid':band==='shrine'?'structure':'near';
+   line+=`<span class="${style}">${glyph}</span>`;
   }
   const left=Math.max(0,Math.floor((cols-line.length)/2));
   out+=' '.repeat(left)+line;
   if(row<rows-1)out+='\n';
  }
- $('shrineAscii').textContent=out;
+ $('shrineAscii').innerHTML=out;
 }
 function animateShrine(now){if(!$('shrineView').classList.contains('hidden')){if(now-shrineTimer>115){paintShrine(now);shrineTimer=now}}requestAnimationFrame(animateShrine)}
 requestAnimationFrame(animateShrine);
