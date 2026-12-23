@@ -25,7 +25,7 @@ button:hover{background:var(--red);border-color:var(--red)}button.secondary{back
 .mapbox{background:#e8dfca;border:1px solid var(--line);padding:12px;overflow:hidden}
 .map{font-size:clamp(10px,2.2vw,15px);line-height:1.38;white-space:pre;overflow:auto;color:#343128;margin:0}
 .scene-wrap{background:#e8dfca;border:1px solid var(--line);padding:8px;overflow:hidden}
-.scene{margin:0 auto;color:#29271f;font-size:clamp(5px,1.15vw,10px);line-height:1;white-space:pre;width:max-content;min-width:100%;text-align:center;letter-spacing:0}
+.scene{display:block;margin:0 auto;color:#29271f;font-size:clamp(5px,1.65vw,10px);line-height:1;white-space:pre;width:max-content;min-width:0;text-align:center;letter-spacing:0}
 .scene-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .scene-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .view-switch{margin-top:10px;display:flex;justify-content:center}
@@ -213,8 +213,8 @@ function paintShrine(now){
  for(let side of [0,1]){let px=side?246:73,py=105+Math.sin(t*2+side)*1.2;x.fillStyle='#2c2a23';x.fillRect(px-7,py-12,14,19);x.fillStyle='#d2ad70';x.fillRect(px-4,py-8,8,11);x.fillStyle='rgba(220,176,105,.18)';x.beginPath();x.arc(px,py-2,17+Math.sin(t*3)*2,0,Math.PI*2);x.fill()}
  // foreground leaves drifting across the view
  for(let i=0;i<9;i++){let px=((i*43+t*(8+i%3)*5)%350)-15,py=38+(i*31)%125+Math.sin(t*1.4+i)*5;x.save();x.translate(px,py);x.rotate(t+i);x.fillStyle=i%2?'#554c3c':'#a18a68';x.beginPath();x.ellipse(0,0,4,1.8,.4,0,Math.PI*2);x.fill();x.restore()}
- const cols=104,rows=50,im=x.getImageData(0,0,w,h).data;let out='';
- for(let row=0;row<rows;row++){for(let col=0;col<cols;col++){let sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4;let lum=(im[p]*.299+im[p+1]*.587+im[p+2]*.114)/255;let n=Math.max(0,Math.min(shrineChars.length-1,Math.floor((1-lum)*(shrineChars.length-1))));out+=shrineChars[n]}if(row<rows-1)out+='\\n'}
+ const mobile=window.matchMedia('(max-width:600px)').matches;const cols=mobile?76:104,rows=mobile?42:50,im=x.getImageData(0,0,w,h).data;let out='';
+ for(let row=0;row<rows;row++){for(let col=0;col<cols;col++){let sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4;let lum=(im[p]*.299+im[p+1]*.587+im[p+2]*.114)/255;let n=Math.max(0,Math.min(shrineChars.length-1,Math.floor((1-lum)*(shrineChars.length-1))));out+=shrineChars[n]}if(row<rows-1)out+='\n'}
  $('shrineAscii').textContent=out;
 }
 function animateShrine(now){if(!$('shrineView').classList.contains('hidden')){if(now-shrineTimer>115){paintShrine(now);shrineTimer=now}}requestAnimationFrame(animateShrine)}
