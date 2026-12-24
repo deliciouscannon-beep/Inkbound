@@ -25,11 +25,8 @@ button:hover{background:var(--red);border-color:var(--red)}button.secondary{back
 .mapbox{background:#e8dfca;border:1px solid var(--line);padding:12px;overflow:hidden}
 .map{font-size:clamp(10px,2.2vw,15px);line-height:1.38;white-space:pre;overflow:auto;color:#343128;margin:0}
 .scene-wrap{background:#e8dfca;border:1px solid var(--line);padding:8px;overflow:hidden}
-.scene{display:block;margin:0 auto;color:#29271f;font-size:clamp(5px,1.65vw,10px);line-height:1;white-space:pre;width:max-content;min-width:0;text-align:center;letter-spacing:0}
-.scene .distant{font-style:italic;font-weight:400;color:#777263}
-.scene .mid{font-style:normal;font-weight:400;color:#4b483e}
-.scene .structure{font-style:normal;font-weight:700;color:#25231f}
-.scene .near{font-style:italic;font-weight:700;color:#302d25}
+.scene{display:block;margin:0 auto;color:#c5d2bd;background:#07110f;font-size:clamp(4px,1.08vw,8px);line-height:1.02;white-space:pre;width:max-content;min-width:0;text-align:center;letter-spacing:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600}
+.scene-wrap{background:#07110f;border:1px solid #263b2d;padding:7px;overflow:hidden}
 .scene-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .scene-note{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .view-switch{margin-top:10px;display:flex;justify-content:center}
@@ -186,84 +183,73 @@ function interact(){
 }
 
 let shrineFrame=0,shrineTimer=0;
-const shrineRamps={
- // Each depth plane uses a different family of single-column glyphs.
- // Distant forms stay delicate; the shrine uses architectural strokes;
- // foreground texture gets heavier marks without changing cell spacing.
- far:'  .,:;·`\'il!+xv',
- middle:'  .,:;-=+*itfrsuvcnoz235',
- shrine:'  .,:;-=+*|/\\\\[]{}()=+*#%&',
- foreground:'  .,:;~^vYVWXHM#@▓▒'
-};
+const shrineGlyphs="  .,:;-=+*#%@";
 function paintShrine(now){
  const canvas=paintShrine.canvas||(paintShrine.canvas=document.createElement('canvas'));
- canvas.width=480;canvas.height=270;
- const x=canvas.getContext('2d');x.scale(1.5,1.5);const w=480,h=270,t=now/1000;
- const grad=x.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#d9d1bc');grad.addColorStop(.58,'#aaa18a');grad.addColorStop(1,'#514d40');x.fillStyle=grad;x.fillRect(0,0,w,h);
- // distant mist and layered forest
- for(let i=0;i<5;i++){x.fillStyle='rgba(238,231,213,'+(0.08+i*.018)+')';x.beginPath();x.ellipse(160,70+i*13,150-i*10,13,0,0,Math.PI*2);x.fill()}
- x.fillStyle='#555448';
- for(let i=0;i<12;i++){let px=(i*37)%320,ph=65+(i*19)%65;x.fillRect(px,0,5,ph);x.beginPath();x.moveTo(px-28,ph);x.lineTo(px+3,ph-75);x.lineTo(px+35,ph);x.fill()}
- // framing trunks and hanging branches
- x.strokeStyle='#292820';x.lineWidth=13;x.beginPath();x.moveTo(12,0);x.bezierCurveTo(30,45,5,90,24,145);x.moveTo(306,0);x.bezierCurveTo(282,45,315,88,294,145);x.stroke();
- x.lineWidth=5;x.beginPath();x.moveTo(10,32);x.quadraticCurveTo(70,15,105,44);x.moveTo(310,24);x.quadraticCurveTo(260,13,224,42);x.stroke();
- // shrine approach: earth and scattered stones, no long staircase
- x.fillStyle='#77715f';x.beginPath();x.moveTo(75,180);x.lineTo(116,112);x.lineTo(216,112);x.lineTo(270,180);x.fill();
- x.fillStyle='#aaa18a';for(let i=0;i<16;i++){let px=(i*47+13)%300,py=125+(i*23)%52;x.beginPath();x.ellipse(px,py,5+(i%3)*2,2,0,0,Math.PI*2);x.fill()}
- // shrine platform and angled building
- x.fillStyle='#39372e';x.beginPath();x.moveTo(103,105);x.lineTo(224,105);x.lineTo(244,116);x.lineTo(91,116);x.closePath();x.fill();
- x.fillStyle='#655b49';x.beginPath();x.moveTo(116,62);x.lineTo(205,62);x.lineTo(225,101);x.lineTo(99,101);x.closePath();x.fill();
- x.fillStyle='#2f2d27';x.beginPath();x.moveTo(101,63);x.lineTo(142,36);x.lineTo(226,49);x.lineTo(208,65);x.closePath();x.fill();
- x.fillStyle='#87765b';x.beginPath();x.moveTo(142,36);x.lineTo(235,46);x.lineTo(218,56);x.lineTo(126,48);x.closePath();x.fill();
- x.strokeStyle='#28271f';x.lineWidth=3;x.strokeRect(132,68,59,33);
- x.fillStyle='#302e26';x.fillRect(153,77,24,24);x.fillStyle='#b9a47a';x.fillRect(158,81,14,17);
- x.strokeStyle='#29271f';x.lineWidth=2;x.beginPath();x.moveTo(118,64);x.lineTo(112,105);x.moveTo(205,64);x.lineTo(215,105);x.stroke();
- // rope and paper streamers
- x.strokeStyle='#29271f';x.lineWidth=2;x.beginPath();x.moveTo(139,61);x.quadraticCurveTo(165,68,192,61);x.stroke();
- for(let i=0;i<5;i++){let px=143+i*11;x.fillStyle='#e9e1ce';x.fillRect(px,62,4,10);x.fillStyle='#343128';x.fillRect(px,70,4,2)}
- // lanterns
- for(let side of [0,1]){let px=side?246:73,py=105+Math.sin(t*2+side)*1.2;x.fillStyle='#2c2a23';x.fillRect(px-7,py-12,14,19);x.fillStyle='#d2ad70';x.fillRect(px-4,py-8,8,11);x.fillStyle='rgba(220,176,105,.18)';x.beginPath();x.arc(px,py-2,17+Math.sin(t*3)*2,0,Math.PI*2);x.fill()}
- // roof tiles: individually inked curved courses and worn edges
- x.save();x.strokeStyle='rgba(25,24,20,.72)';x.lineWidth=.85;
- for(let r=0;r<4;r++){let yy=43+r*4.3;x.beginPath();x.moveTo(119-r*3,yy+5);x.quadraticCurveTo(168,yy-1,222+r*2,yy+7);x.stroke();
-  for(let q=0;q<9;q++){let xx=124+q*11-(r*2);x.beginPath();x.moveTo(xx,yy+1);x.lineTo(xx+3,yy+5);x.stroke()}}
- // exposed timber: beams, joints and fine grain
- x.strokeStyle='rgba(24,23,19,.8)';x.lineWidth=2;
- x.beginPath();x.moveTo(121,66);x.lineTo(121,101);x.moveTo(199,66);x.lineTo(199,101);x.moveTo(124,67);x.lineTo(196,67);x.moveTo(124,99);x.lineTo(196,99);x.stroke();
- x.lineWidth=.65;for(let yy=73;yy<97;yy+=5){x.beginPath();x.moveTo(124,yy);x.quadraticCurveTo(145,yy+1,151,yy-1);x.moveTo(179,yy+1);x.quadraticCurveTo(188,yy-1,196,yy);x.stroke()}
- // doorway panels, threshold and small sacred emblem
- x.strokeStyle='rgba(24,23,19,.9)';x.lineWidth=1.2;x.strokeRect(151,76,27,25);x.strokeRect(155,79,19,22);
- x.beginPath();x.moveTo(165,79);x.lineTo(165,100);x.moveTo(155,89);x.lineTo(174,89);x.stroke();
- x.fillStyle='#d0bd91';x.beginPath();x.arc(165,85,2.1,0,Math.PI*2);x.fill();
- // moss, cracks and weathering on the stone base
- x.strokeStyle='rgba(29,28,22,.65)';x.lineWidth=.8;
- for(let i=0;i<13;i++){let px=101+(i*19)%132,py=107+(i*7)%7;x.beginPath();x.moveTo(px,py);x.lineTo(px+5,py+1);x.lineTo(px+8,py-1);x.stroke()}
- x.fillStyle='#59604a';for(let i=0;i<18;i++){let px=94+(i*17)%145,py=112+(i*11)%8;x.fillRect(px,py,2+(i%2),1)}
- // forest floor: fine grass, roots and leaf litter
- for(let i=0;i<58;i++){let px=(i*53+7)%320,py=137+(i*29)%43;x.strokeStyle=i%2?'rgba(42,43,31,.65)':'rgba(190,174,137,.7)';x.lineWidth=.7;x.beginPath();x.moveTo(px,py);x.lineTo(px+(i%3-1)*3,py-2-(i%4));x.stroke()}
- x.strokeStyle='rgba(35,32,25,.75)';x.lineWidth=2;x.beginPath();x.moveTo(16,164);x.quadraticCurveTo(43,148,64,166);x.moveTo(304,160);x.quadraticCurveTo(278,146,258,166);x.stroke();
- // layered canopy clusters and smaller branch silhouettes
- for(let i=0;i<22;i++){let px=(i*61)%320,py=(i*17)%48;x.fillStyle=i%2?'rgba(57,61,45,.42)':'rgba(91,91,68,.38)';x.beginPath();x.ellipse(px,py,12+(i%4)*3,5+(i%3)*2,(i%5)*.3,0,Math.PI*2);x.fill()}
- // foreground leaves drifting across the view
- for(let i=0;i<9;i++){let px=((i*43+t*(8+i%3)*5)%350)-15,py=38+(i*31)%125+Math.sin(t*1.4+i)*5;x.save();x.translate(px,py);x.rotate(t+i);x.fillStyle=i%2?'#554c3c':'#a18a68';x.beginPath();x.ellipse(0,0,4,1.8,.4,0,Math.PI*2);x.fill();x.restore()}
- const mobile=window.matchMedia('(max-width:600px)').matches;const cols=mobile?76:132,rows=mobile?48:72,im=x.getImageData(0,0,w,h).data;let out='';
+ canvas.width=320;canvas.height=400;
+ const x=canvas.getContext('2d'),w=320,h=400,t=now/1000;
+ // Night sky, moon and distant mountain silhouettes.
+ const sky=x.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#07110f');sky.addColorStop(.42,'#172b2b');sky.addColorStop(1,'#0a1714');x.fillStyle=sky;x.fillRect(0,0,w,h);
+ x.fillStyle='rgba(191,218,198,.10)';x.beginPath();x.arc(166,72,62,0,Math.PI*2);x.fill();
+ x.fillStyle='#b9d2c3';x.beginPath();x.arc(166,72,35,0,Math.PI*2);x.fill();
+ x.fillStyle='#718c7d';x.beginPath();x.arc(178,65,34,0,Math.PI*2);x.fill();
+ x.fillStyle='#263b35';x.beginPath();x.moveTo(0,160);x.lineTo(40,112);x.lineTo(83,151);x.lineTo(128,105);x.lineTo(180,153);x.lineTo(235,112);x.lineTo(320,165);x.lineTo(320,245);x.lineTo(0,245);x.fill();
+ // Deep forest trunks and layered canopy.
+ for(let i=0;i<17;i++){let px=(i*47)%340-10,lean=(i%3-1)*13;x.strokeStyle=i%2?'#101b17':'#1b2921';x.lineWidth=5+(i%4)*2;x.beginPath();x.moveTo(px,0);x.quadraticCurveTo(px+lean,95,px-lean,240);x.stroke()}
+ for(let i=0;i<38;i++){let px=(i*37)%340,py=(i*19)%118;x.fillStyle=i%3?'rgba(37,65,43,.72)':'rgba(66,86,52,.58)';x.beginPath();x.ellipse(px,py,13+(i%5)*4,7+(i%3)*3,(i%7)*.2,0,Math.PI*2);x.fill()}
+ // Cherry blossom branches and clusters.
+ x.strokeStyle='#332522';x.lineWidth=5;x.beginPath();x.moveTo(0,28);x.quadraticCurveTo(70,15,112,72);x.moveTo(320,15);x.quadraticCurveTo(255,28,228,83);x.stroke();
+ for(let i=0;i<55;i++){let px=(i*29)%320,py=(i*17)%105;x.fillStyle=i%4?'#b85d78':'#e59aab';x.beginPath();x.arc(px,py,1.3+(i%3)*.65,0,Math.PI*2);x.fill()}
+ // Torii gate to the right, partly swallowed by mist.
+ x.strokeStyle='#26342b';x.lineWidth=8;x.beginPath();x.moveTo(252,165);x.lineTo(252,282);x.moveTo(300,165);x.lineTo(300,282);x.moveTo(232,166);x.quadraticCurveTo(276,151,319,165);x.moveTo(240,180);x.lineTo(312,180);x.stroke();
+ // Shrine building: broad curved roof, layered eaves, timber frame and doors.
+ x.fillStyle='#111b17';x.beginPath();x.moveTo(68,194);x.lineTo(117,155);x.quadraticCurveTo(165,138,212,158);x.lineTo(260,194);x.lineTo(247,202);x.quadraticCurveTo(163,176,81,204);x.closePath();x.fill();
+ x.strokeStyle='#607b65';x.lineWidth=2;x.beginPath();x.moveTo(69,194);x.quadraticCurveTo(164,158,260,194);x.moveTo(82,202);x.quadraticCurveTo(164,174,247,202);x.stroke();
+ for(let r=0;r<5;r++){x.strokeStyle='rgba(131,153,116,.65)';x.lineWidth=.8;x.beginPath();x.moveTo(91+r*2,195+r*2);x.quadraticCurveTo(165,171+r*2,238-r*2,195+r*2);x.stroke()}
+ x.fillStyle='#382b1d';x.fillRect(91,202,146,65);x.fillStyle='#60452a';x.fillRect(101,211,126,49);
+ x.strokeStyle='#c58a3e';x.lineWidth=2;x.strokeRect(111,212,106,47);x.strokeRect(145,215,38,44);
+ x.fillStyle='#101712';x.fillRect(151,222,26,37);x.fillStyle='#b96f32';x.fillRect(155,226,18,29);
+ for(let i=0;i<7;i++){let px=104+i*19;x.strokeStyle='#b77a37';x.lineWidth=1;x.beginPath();x.moveTo(px,210);x.lineTo(px,260);x.stroke()}
+ // Sacred rope and paper streamers.
+ x.strokeStyle='#d4ad68';x.lineWidth=2;x.beginPath();x.moveTo(112,208);x.quadraticCurveTo(164,220,215,208);x.stroke();
+ for(let i=0;i<5;i++){let px=126+i*18;x.fillStyle='#d9dfc9';x.fillRect(px,211,4,13);x.fillRect(px+1,223,2,5)}
+ // Short stone approach, moss and wet reflections.
+ x.fillStyle='#27342d';x.beginPath();x.moveTo(111,266);x.lineTo(210,266);x.lineTo(259,400);x.lineTo(56,400);x.closePath();x.fill();
+ for(let r=0;r<7;r++){let yy=278+r*16,half=48+r*10;x.strokeStyle='rgba(155,168,137,.65)';x.lineWidth=1.5;x.beginPath();x.moveTo(160-half,yy);x.quadraticCurveTo(160,yy+4,160+half,yy);x.stroke();x.strokeStyle='rgba(24,35,28,.9)';x.beginPath();x.moveTo(160-half,yy+5);x.lineTo(160+half,yy+5);x.stroke()}
+ for(let i=0;i<48;i++){let px=(i*43)%320,py=270+(i*31)%130;x.fillStyle=i%2?'rgba(95,123,77,.8)':'rgba(151,163,126,.55)';x.fillRect(px,py,2+(i%3),1+(i%2))}
+ // Mossy shrubs framing the path.
+ for(let side=0;side<2;side++){let base=side?275:45;for(let i=0;i<35;i++){let px=base+(i*13)%65,py=276+(i*17)%112;x.fillStyle=i%3?'#243c29':'#47603a';x.beginPath();x.ellipse(px,py,7+(i%3)*3,4+(i%2)*2,0,0,Math.PI*2);x.fill()}}
+ // Lanterns, warm windows and pools of amber light.
+ for(const L of [{x:76,y:270},{x:275,y:294},{x:116,y:220},{x:208,y:220}]){
+  x.fillStyle='rgba(227,151,64,.13)';x.beginPath();x.arc(L.x,L.y,25+Math.sin(t*2+L.x)*3,0,Math.PI*2);x.fill();
+  x.fillStyle='#182019';x.fillRect(L.x-8,L.y-11,16,23);x.fillStyle='#e7a34d';x.fillRect(L.x-5,L.y-8,10,16);x.strokeStyle='#8c6334';x.lineWidth=1;x.strokeRect(L.x-8,L.y-11,16,23)
+ }
+ // Small traveler in the near left foreground, facing the shrine.
+ x.fillStyle='#080f0d';x.beginPath();x.ellipse(44,348,18,34,-.1,0,Math.PI*2);x.fill();x.beginPath();x.arc(45,311,11,0,Math.PI*2);x.fill();
+ x.strokeStyle='#101714';x.lineWidth=8;x.beginPath();x.moveTo(45,332);x.lineTo(58,379);x.moveTo(37,345);x.lineTo(13,365);x.stroke();
+ x.strokeStyle='#a87943';x.lineWidth=2;x.beginPath();x.moveTo(59,354);x.lineTo(82,391);x.stroke();
+ // Drifting petals and mist animate independently from the architecture.
+ for(let i=0;i<13;i++){let px=((i*41+t*(7+i%4)*3)%350)-15,py=(i*29+t*(5+i%3)*2)%390;x.save();x.translate(px,py);x.rotate(t*.7+i);x.fillStyle=i%2?'#df8ca4':'#f0b2bd';x.beginPath();x.ellipse(0,0,3.2,1.5,.4,0,Math.PI*2);x.fill();x.restore()}
+ for(let i=0;i<4;i++){x.fillStyle='rgba(180,203,185,.055)';x.beginPath();x.ellipse(150+Math.sin(t*.25+i)*42,245+i*25,155,10,0,0,Math.PI*2);x.fill()}
+ // Convert the painted composition into a colored character field.
+ const mobile=window.matchMedia('(max-width:600px)').matches,cols=mobile?76:120,rows=mobile?95:150;
+ const im=x.getImageData(0,0,w,h).data;let out='';
+ const palette=['#07110f','#17251e','#263b2d','#47603a','#718c65','#9ab49a','#c2d5c5','#e2e8d7','#b85d78','#e59aab','#a96835','#e7a34d','#d8bd83','#334b52'];
  for(let row=0;row<rows;row++){
-  let line='';
+  let line='',last=-1,run='';
   for(let col=0;col<cols;col++){
-   let sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4;
-   let lum=(im[p]*.299+im[p+1]*.587+im[p+2]*.114)/255;
-   const band=row<rows*.31?'far':row<rows*.68?'middle':row<rows*.84?'shrine':'foreground';
-   const ramp=shrineRamps[band];
-   let n=Math.max(0,Math.min(ramp.length-1,Math.floor((1-lum)*(ramp.length-1))));
-   // Keep one character per sample. Depth comes from glyph shape and density,
-   // never from inserted spaces that distort the image on narrow screens.
-   const glyph=ramp[n];
-   const style=band==='far'?'distant':band==='middle'?'mid':band==='shrine'?'structure':'near';
-   line+=`<span class="${style}">${glyph}</span>`;
+   const sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4;
+   const r=im[p],g=im[p+1],b=im[p+2],lum=(r*.2126+g*.7152+b*.0722)/255;
+   let ci=lum<.10?0:lum<.18?1:lum<.28?2:lum<.38?3:lum<.48?4:lum<.59?5:lum<.70?6:lum<.82?7:8;
+   if(r>g*1.18&&r>b*1.25)ci=lum>.42?11:10;
+   if(r>g*1.12&&b>g*.75&&r>100)ci=9;
+   if(b>r*1.08&&g>r*1.05)ci=13;
+   const gi=Math.max(0,Math.min(shrineGlyphs.length-1,Math.floor((1-lum)*(shrineGlyphs.length-1))));
+   const ch=shrineGlyphs[gi];
+   if(ci!==last){if(run)line+=`<span style="color:${palette[last]}">${run}</span>`;run=ch;last=ci}else run+=ch;
   }
-  const left=Math.max(0,Math.floor((cols-line.length)/2));
-  out+=' '.repeat(left)+line;
-  if(row<rows-1)out+='\n';
+  if(run)line+=`<span style="color:${palette[last]}">${run}</span>`;
+  out+=line+(row<rows-1?'\n':'');
  }
  $('shrineAscii').innerHTML=out;
 }
