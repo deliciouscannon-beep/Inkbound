@@ -232,7 +232,7 @@ function paintShrine(now){
  for(let i=0;i<13;i++){let px=((i*41+t*(7+i%4)*3)%350)-15,py=(i*29+t*(5+i%3)*2)%390;x.save();x.translate(px,py);x.rotate(t*.7+i);x.fillStyle=i%2?'#df8ca4':'#f0b2bd';x.beginPath();x.ellipse(0,0,3.2,1.5,.4,0,Math.PI*2);x.fill();x.restore()}
  for(let i=0;i<4;i++){x.fillStyle='rgba(180,203,185,.055)';x.beginPath();x.ellipse(150+Math.sin(t*.25+i)*42,245+i*25,155,10,0,0,Math.PI*2);x.fill()}
  // Convert the painted composition into a colored character field.
- const mobile=window.matchMedia('(max-width:600px)').matches,cols=mobile?76:120,rows=mobile?95:150;
+ const mobile=window.matchMedia('(max-width:600px)').matches,cols=mobile?76:120,rows=mobile?57:90;
  const im=x.getImageData(0,0,w,h).data;let out='';
  const palette=['#07110f','#17251e','#263b2d','#47603a','#718c65','#9ab49a','#c2d5c5','#e2e8d7','#b85d78','#e59aab','#a96835','#e7a34d','#d8bd83','#334b52'];
  for(let row=0;row<rows;row++){
