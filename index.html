@@ -122,7 +122,7 @@ function startLife(){
  if(childhood==='Catastrophe')stats.constitution--;
  if(childhood==='Loved')stats.charisma++;
  const pos={x:9,y:6};
- S={name:pick(['Aki','Ren','Haru','Mio','Sora','Yuna','Kaito','Nori','Emi']),lineage,place,childhood,nature,age:0,day:1,season:0,year:1,hp:100,energy:85,food:70,coins:rand(2,12),stats,skills:{survival:0,craft:0,combat:0,knowledge:0,spirit:0},pos,world:makeWorld(),log:[],ancestors:JSON.parse(localStorage.getItem('inkbound_legacy')||'[]'),reputation:0,alive:true,visited:[],family:0,sceneUnlocked:false,viewMode:'map'};
+ S={name:pick(['Aki','Ren','Haru','Mio','Sora','Yuna','Kaito','Nori','Emi']),lineage,place,childhood,nature,age:0,day:1,season:0,year:1,hp:100,energy:85,food:70,coins:rand(2,12),stats,skills:{survival:0,craft:0,combat:0,knowledge:0,spirit:0},pos,world:makeWorld(),log:[],ancestors:JSON.parse(localStorage.getItem('inkbound_legacy')||'[]'),reputation:0,alive:true,visited:[],family:0,sceneUnlocked:false,sceneType:'shrine',viewMode:'map'};
  S.log.push(`You are born into the ${lineage.toLowerCase()} lineage near a ${place.toLowerCase()}. Your childhood: ${childhood.toLowerCase()}.`);
  if(nature==='Curious')S.log.push('Even as an infant, your attention follows every moving thing.');
  if(childhood==='Among spirits'||lineage==='Spirit-touched')S.log.push('Sometimes the wind carries a voice that no one else seems to hear.');
@@ -174,9 +174,9 @@ function explore(){
 function interact(){
  let t=S.world[S.pos.y][S.pos.x];
  if(t==='⌂'){addLog('The settlement is full of ordinary lives: gossip, work, grief, laughter. You are one thread among many.');S.reputation++}
- else if(t==='*'){addLog('Old offerings rest beneath the shrine. You leave a coin and make a wish.');if(S.coins>0){S.coins--;S.stats.spirit++}S.sceneUnlocked=true;S.viewMode='scene';}
+ else if(t==='*'){addLog('Old offerings rest beneath the shrine. You leave a coin and make a wish.');if(S.coins>0){S.coins--;S.stats.spirit++}S.sceneUnlocked=true;S.sceneType='shrine';S.viewMode='scene';}
  else if(t==='♣'){addLog('The forest is alive with small sounds. Something watches between the trunks.')}
- else if(t==='^'){addLog('The mountain keeps its own weather. Far below, the valley looks like a painted map.')}
+ else if(t==='^'){addLog('The mountain opens into a vast valley. The last sunlight spills across the ridgelines.');S.sceneUnlocked=true;S.sceneType='mountain';S.viewMode='scene';}
  else if(t==='~'){addLog('Water moves around stones, never asking permission.')}
  else addLog('Nothing remarkable happens. The day is still yours to shape.');
  advance(1);render();save();
@@ -253,7 +253,59 @@ function paintShrine(now){
  }
  $('shrineAscii').innerHTML=out;
 }
-function animateShrine(now){if(!$('shrineView').classList.contains('hidden')){if(now-shrineTimer>115){paintShrine(now);shrineTimer=now}}requestAnimationFrame(animateShrine)}
+function paintMountain(now){
+ const canvas=paintMountain.canvas||(paintMountain.canvas=document.createElement('canvas'));
+ canvas.width=320;canvas.height=400;
+ const x=canvas.getContext('2d'),w=320,h=400,t=now/1000;
+ // Sunset sky: apricot near the horizon, rose and violet overhead.
+ const sky=x.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#51445d');sky.addColorStop(.34,'#a45f68');sky.addColorStop(.62,'#e69a69');sky.addColorStop(1,'#e8b47a');x.fillStyle=sky;x.fillRect(0,0,w,h);
+ // Low sun and a soft halo.
+ x.fillStyle='rgba(255,211,151,.16)';x.beginPath();x.arc(218,142,66,0,Math.PI*2);x.fill();
+ x.fillStyle='#ffd39a';x.beginPath();x.arc(218,142,31,0,Math.PI*2);x.fill();
+ // Long thin clouds, subtly moving.
+ for(let i=0;i<7;i++){let px=((i*59+t*(2+i%3)*2)%390)-35,py=67+(i*31)%112;x.fillStyle=i%2?'rgba(91,67,83,.36)':'rgba(255,211,168,.34)';x.beginPath();x.ellipse(px,py,22+(i%4)*9,2+(i%2)*2,-.08,0,Math.PI*2);x.fill()}
+ // Far ridgelines in lavender haze.
+ x.fillStyle='#987487';x.beginPath();x.moveTo(0,229);x.lineTo(44,173);x.lineTo(79,205);x.lineTo(126,155);x.lineTo(171,211);x.lineTo(226,164);x.lineTo(270,203);x.lineTo(320,170);x.lineTo(320,300);x.lineTo(0,300);x.fill();
+ x.fillStyle='#695b72';x.beginPath();x.moveTo(0,254);x.lineTo(52,207);x.lineTo(93,237);x.lineTo(151,184);x.lineTo(202,246);x.lineTo(261,198);x.lineTo(320,241);x.lineTo(320,330);x.lineTo(0,330);x.fill();
+ // Near mountains, angular and deeply shadowed.
+ x.fillStyle='#354c50';x.beginPath();x.moveTo(0,292);x.lineTo(61,218);x.lineTo(101,265);x.lineTo(160,205);x.lineTo(222,283);x.lineTo(276,220);x.lineTo(320,272);x.lineTo(320,400);x.lineTo(0,400);x.fill();
+ x.fillStyle='#dba17c';x.beginPath();x.moveTo(61,218);x.lineTo(75,239);x.lineTo(101,265);x.lineTo(85,249);x.closePath();x.fill();
+ x.beginPath();x.moveTo(160,205);x.lineTo(177,231);x.lineTo(222,283);x.lineTo(194,259);x.closePath();x.fill();
+ x.beginPath();x.moveTo(276,220);x.lineTo(291,244);x.lineTo(320,272);x.lineTo(300,252);x.closePath();x.fill();
+ // A winding river catches the sunset through the valley.
+ x.fillStyle='#6c8580';x.beginPath();x.moveTo(153,277);x.bezierCurveTo(124,303,205,321,164,348);x.bezierCurveTo(137,369,163,384,126,400);x.lineTo(210,400);x.bezierCurveTo(219,372,187,364,211,343);x.bezierCurveTo(239,315,166,303,194,277);x.closePath();x.fill();
+ x.strokeStyle='rgba(255,204,145,.85)';x.lineWidth=3;x.beginPath();x.moveTo(174,285);x.bezierCurveTo(149,309,207,321,177,348);x.bezierCurveTo(155,370,177,383,151,400);x.stroke();
+ // Foreground ridge and wind-shaped pines frame the overlook.
+ x.fillStyle='#182f30';x.beginPath();x.moveTo(0,332);x.quadraticCurveTo(57,307,103,340);x.quadraticCurveTo(147,316,190,350);x.quadraticCurveTo(255,312,320,341);x.lineTo(320,400);x.lineTo(0,400);x.fill();
+ for(const tree of [{x:25,y:332,s:1.1},{x:291,y:337,s:.9},{x:70,y:350,s:.62},{x:250,y:355,s:.65}]){
+  x.strokeStyle='#142522';x.lineWidth=3*tree.s;x.beginPath();x.moveTo(tree.x,tree.y+30*tree.s);x.lineTo(tree.x,tree.y-29*tree.s);x.stroke();
+  for(let k=0;k<5;k++){let yy=tree.y-24*tree.s+k*10*tree.s,spread=(24-k*3)*tree.s;x.fillStyle=k%2?'#29483e':'#203b35';x.beginPath();x.moveTo(tree.x,yy-10*tree.s);x.lineTo(tree.x-spread,yy+7*tree.s);x.quadraticCurveTo(tree.x,yy+2*tree.s,tree.x+spread,yy+7*tree.s);x.closePath();x.fill()}
+ }
+ // Grasses and tiny wildflowers at the viewer's feet.
+ for(let i=0;i<70;i++){let px=(i*47)%320,py=350+(i*23)%50;x.strokeStyle=i%3?'#52604a':'#bd8266';x.lineWidth=.8;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px-2,py-5,px+(i%5-2)*2,py-9-(i%4));x.stroke()}
+ // Windblown seeds and a few glowing insects.
+ for(let i=0;i<12;i++){let px=((i*37+t*(5+i%4)*3)%340)-10,py=190+(i*31)%170+Math.sin(t+i)*4;x.fillStyle=i%3?'#f3c18e':'#f4d9a9';x.beginPath();x.ellipse(px,py,2.2,1,Math.sin(t+i),0,Math.PI*2);x.fill()}
+ // Distant atmospheric haze drifts across the valley.
+ for(let i=0;i<4;i++){x.fillStyle='rgba(255,204,166,.09)';x.beginPath();x.ellipse(150+Math.sin(t*.22+i)*48,257+i*22,145,7,0,0,Math.PI*2);x.fill()}
+ const mobile=window.matchMedia('(max-width:600px)').matches,cols=mobile?76:120,rows=mobile?57:90,im=x.getImageData(0,0,w,h).data;let out='';
+ const palette=['#182f30','#203b35','#29483e','#354c50','#51445d','#695b72','#987487','#a45f68','#bd8266','#dba17c','#e69a69','#e8b47a','#ffd39a','#6c8580'];
+ for(let row=0;row<rows;row++){
+  let line='',last=-1,run='';
+  for(let col=0;col<cols;col++){
+   const sx=Math.floor((col+.5)*w/cols),sy=Math.floor((row+.5)*h/rows),p=(sy*w+sx)*4,r=im[p],g=im[p+1],b=im[p+2],lum=(r*.2126+g*.7152+b*.0722)/255;
+   let ci=lum<.13?0:lum<.23?1:lum<.34?2:lum<.45?3:lum<.56?4:lum<.66?5:lum<.75?6:lum<.83?7:lum<.9?8:9;
+   if(r>g*1.2&&g>b*1.05)ci=lum>.7?12:10;
+   if(b>r*1.08&&g>b*.95)ci=lum>.5?6:4;
+   if(g>b*1.12&&g>r*.8)ci=13;
+   const glyphs="  .,:;-=+*#%@";const ch=glyphs[Math.max(0,Math.min(glyphs.length-1,Math.floor((1-lum)*(glyphs.length-1))))];
+   if(ci!==last){if(run)line+=`<span style="color:${palette[last]}">${run}</span>`;run=ch;last=ci}else run+=ch;
+  }
+  if(run)line+=`<span style="color:${palette[last]}">${run}</span>`;
+  out+=line+(row<rows-1?'\n':'');
+ }
+ $('shrineAscii').innerHTML=out;
+}
+function animateShrine(now){if(!$('shrineView').classList.contains('hidden')){if(now-shrineTimer>115){(S.sceneType==='mountain'?paintMountain:paintShrine)(now);shrineTimer=now}}requestAnimationFrame(animateShrine)}
 requestAnimationFrame(animateShrine);
 function render(){
  if(!S)return;
@@ -265,7 +317,9 @@ function render(){
  $('viewSwitch').classList.toggle('hidden',!unlocked);
  $('mapView').classList.toggle('hidden',unlocked&&S.viewMode==='scene');
  $('shrineView').classList.toggle('hidden',!unlocked||S.viewMode!=='scene');
- $('toggleView').textContent=S.viewMode==='scene'?'VIEW THE MAP':'RETURN TO SHRINE';
+ $('toggleView').textContent=S.viewMode==='scene'?'VIEW THE MAP':(S.sceneType==='mountain'?'RETURN TO MOUNTAIN':'RETURN TO SHRINE');
+ $('shrineAscii').setAttribute('aria-label',S.sceneType==='mountain'?'Animated ASCII sunset mountain overlook':'Animated first-person ASCII view of a forest shrine');
+ const note=$('shrineView').querySelector('.scene-note');if(note)note.textContent=S.sceneType==='mountain'?'The mountain overlook at sunset. Wind moves through the grasses as the last light settles over the valley.':'A shrine seen from the forest path. Wind moves through the canopy; lantern light trembles in the mist.';
  let names={strength:'Strength',agility:'Agility',wisdom:'Wisdom',spirit:'Spirit',charisma:'Charisma',constitution:'Constitution',fortune:'Fortune'};
  $('stats').innerHTML=Object.entries(names).map(([k,n])=>`<div class="stat"><span>${n}</span><b>${S.stats[k]}</b></div>`).join('');
  $('needs').innerHTML=[['Health',S.hp],['Energy',S.energy],['Nourishment',S.food]].map(([n,v])=>`<div style="font-size:10px;margin-top:9px">${n} · ${Math.round(v)}<div class="meter"><i style="width:${clamp(v,0,100)}%"></i></div></div>`).join('');
